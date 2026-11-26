@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Diabetes Risk Prediction System</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">Dx</div>
+        <div>
+          <h1>Diabetes Risk Prediction System</h1>
+          <p class="subtitle">Clinical screening &amp; ML model benchmark dashboard</p>
+        </div>
+      </div>
+      <div class="model-pill" id="header-model-pill">
+        <span class="dot"></span>
+        <span id="header-model-name">Loading model...</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-grid">
+    <!-- Left Column: Patient Form -->
+    <section class="card form-card" aria-labelledby="form-heading">
+      <div class="card-header">
+        <div>
+          <h2 id="form-heading">Patient Clinical Profile</h2>
+          <p class="muted">Enter patient measurements. Enter <code>0</code> if Insulin or Skin Thickness is unavailable (cohort median will be imputed).</p>
+        </div>
+      </div>
+
+      <div class="preset-bar" role="group" aria-label="Sample clinical presets">
+        <span class="preset-label">Presets:</span>
+        <button type="button" class="btn btn-chip" data-preset="low">Low-Risk</button>
+        <button type="button" class="btn btn-chip" data-preset="moderate">Borderline</button>
+        <button type="button" class="btn btn-chip" data-preset="high">High-Risk</button>
+      </div>
+
+      <form id="prediction-form" novalidate>
+        <div class="field-grid">
+          <div class="field">
+            <label for="Glucose">Plasma Glucose <span class="unit">(mg/dL)</span></label>
+            <input id="Glucose" name="Glucose" type="number" step="1" min="0" max="400" value="118" required />
+            <small>2-hr OGTT or fasting glucose</small>
+          </div>
+
+          <div class="field">
+            <label for="BMI">Body Mass Index <span class="unit">(kg/m&sup2;)</span></label>
+            <input id="BMI" name="BMI" type="number" step="0.1" min="0" max="90" value="28.4" required />
+            <small>Healthy reference: 18.5 &ndash; 24.9</small>
+          </div>
+
+          <div class="field">
+            <label for="Age">Age <span class="unit">(years)</span></label>
+            <input id="Age" name="Age" type="number" step="1" min="1" max="120" value="36" required />
+            <small>Patient age in years</small>
+          </div>
+
+          <div class="field">
+            <label for="Pregnancies">Pregnancies <span class="unit">(count)</span></label>
+            <input id="Pregnancies" name="Pregnancies" type="number" step="1" min="0" max="25" value="2" required />
+            <small>Total prior pregnancies</small>
+          </div>
+
+          <div class="field">
+            <label for="BloodPressure">Blood Pressure <span class="unit">(mmHg)</span></label>
+            <input id="BloodPressure" name="BloodPressure" type="number" step="1" min="0" max="220" value="74" required />
+            <small>Diastolic blood pressure</small>
+          </div>
+
+          <div class="field">
+            <label for="DiabetesPedigreeFunction">Pedigree Score <span class="unit">(DPF)</span></label>
+            <input id="DiabetesPedigreeFunction" name="DiabetesPedigreeFunction" type="number" step="0.001" min="0" max="4" value="0.42" required />
+            <small>Genetic family-history score</small>
+          </div>
+
+          <div class="field">
+            <label for="Insulin">Serum Insulin <span class="unit">(&micro;U/mL)</span></label>
+            <input id="Insulin" name="Insulin" type="number" step="1" min="0" max="1200" value="110" required />
+            <small>2-hr serum insulin (0 = unknown)</small>
+          </div>
+
+          <div class="field">
+            <label for="SkinThickness">Skin Thickness <span class="unit">(mm)</span></label>
+            <input id="SkinThickness" name="SkinThickness" type="number" step="1" min="0" max="120" value="24" required />
+            <small>Triceps skinfold (0 = unknown)</small>
+          </div>
+        </div>
+
+        <div id="form-error" class="alert-error" hidden></div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" id="submit-btn">
+            Assess Diabetes Risk
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Right Column: Prediction + Model Benchmark -->
+    <div class="right-stack">
+      <section class="card result-card" aria-labelledby="result-heading">
+        <div class="card-header">
+          <h2 id="result-heading">Risk Assessment</h2>
+          <span class="tier-badge tier-neutral" id="risk-tier-badge">Awaiting Input</span>
+        </div>
+
+        <div class="gauge-row">
+          <div class="gauge-wrap">
+            <svg viewBox="0 0 140 140" class="gauge-svg" aria-hidden="true">
+              <circle class="gauge-track" cx="70" cy="70" r="56" />
+              <circle class="gauge-fill" id="gauge-arc" cx="70" cy="70" r="56" />
+            </svg>
+            <div class="gauge-center">
+              <span class="gauge-value" id="prob-percent">--%</span>
+              <span class="gauge-caption">Probability</span>
+            </div>
+          </div>
+
+          <div class="result-summary">
+            <div class="result-label" id="prediction-label">Run an assessment to see risk probability</div>
+            <p class="muted" id="prediction-meta">
+              Predictions use a calibrated threshold of 50.0% across 8 raw and 6 engineered clinical features.
+            </p>
+          </div>
+        </div>
+
+        <div class="factors-section">
+          <h3>Clinical Factor Breakdown</h3>
+          <div class="factors-list" id="factors-list">
+            <p class="muted">Submit the form to compare patient measurements against clinical reference ranges and dataset medians.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="card model-card" aria-labelledby="model-heading">
+        <div class="card-header">
+          <div>
+            <h2 id="model-heading">ML Model &amp; Benchmark Transparency</h2>
+            <p class="muted" id="model-selection-note">Loading cross-validation benchmark...</p>
+          </div>
+        </div>
+
+        <div class="kpi-grid" id="test-kpis"></div>
+
+        <div class="subgrid-two">
+          <div>
+            <h3>Permutation Feature Importance</h3>
+            <div class="importance-list" id="importance-list"></div>
+          </div>
+          <div>
+            <h3>Held-Out Test Confusion Matrix</h3>
+            <div class="cm-grid" id="confusion-matrix"></div>
+          </div>
+        </div>
+
+        <h3>5-Fold Stratified Cross-Validation Comparison</h3>
+        <div class="table-wrap">
+          <table class="benchmark-table">
+            <thead>
+              <tr>
+                <th>Model</th>
+                <th>CV ROC-AUC</th>
+                <th>Accuracy</th>
+                <th>F1</th>
+                <th>Brier</th>
+              </tr>
+            </thead>
+            <tbody id="cv-table-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="container footer">
+    <p>
+      <strong>Disclaimer:</strong> This machine learning application is built for educational and screening-support demonstration using the Pima Indians Diabetes dataset (768 records). It is not a medical device or clinical diagnosis.
+    </p>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

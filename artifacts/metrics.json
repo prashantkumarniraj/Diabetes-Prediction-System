@@ -1,0 +1,149 @@
+{
+  "selected_model_id": "stacking_ensemble",
+  "selected_model_name": "Stacking Ensemble (LR + RF + GB -> LR)",
+  "selection_criterion": "Highest 5-fold Stratified Cross-Validation ROC-AUC",
+  "decision_threshold": 0.5,
+  "dataset": {
+    "dataset_name": "Pima Indians Diabetes Dataset",
+    "total_samples": 768,
+    "positive_samples": 268,
+    "negative_samples": 500,
+    "positive_rate": 0.349,
+    "feature_medians": {
+      "Pregnancies": 3.0,
+      "Glucose": 117.0,
+      "BloodPressure": 72.0,
+      "SkinThickness": 29.0,
+      "Insulin": 125.0,
+      "BMI": 32.3,
+      "DiabetesPedigreeFunction": 0.372,
+      "Age": 29.0
+    }
+  },
+  "cv_comparison": [
+    {
+      "id": "stacking_ensemble",
+      "name": "Stacking Ensemble (LR + RF + GB -> LR)",
+      "cv_roc_auc": 0.8435,
+      "cv_roc_auc_std": 0.0204,
+      "cv_accuracy": 0.7785,
+      "cv_precision": 0.7359,
+      "cv_recall": 0.5795,
+      "cv_f1": 0.646,
+      "cv_brier_score": 0.1534
+    },
+    {
+      "id": "logistic_regression",
+      "name": "Logistic Regression (L2)",
+      "cv_roc_auc": 0.8425,
+      "cv_roc_auc_std": 0.017,
+      "cv_accuracy": 0.7899,
+      "cv_precision": 0.7701,
+      "cv_recall": 0.5795,
+      "cv_f1": 0.6583,
+      "cv_brier_score": 0.1507
+    },
+    {
+      "id": "soft_voting_ensemble",
+      "name": "Soft-Voting Ensemble (LR + RF + GB)",
+      "cv_roc_auc": 0.8401,
+      "cv_roc_auc_std": 0.0217,
+      "cv_accuracy": 0.7638,
+      "cv_precision": 0.6969,
+      "cv_recall": 0.5843,
+      "cv_f1": 0.6329,
+      "cv_brier_score": 0.155
+    },
+    {
+      "id": "random_forest",
+      "name": "Random Forest Classifier",
+      "cv_roc_auc": 0.8366,
+      "cv_roc_auc_std": 0.0237,
+      "cv_accuracy": 0.7687,
+      "cv_precision": 0.7095,
+      "cv_recall": 0.5842,
+      "cv_f1": 0.6383,
+      "cv_brier_score": 0.1548
+    },
+    {
+      "id": "gradient_boosting",
+      "name": "Gradient Boosting Classifier",
+      "cv_roc_auc": 0.827,
+      "cv_roc_auc_std": 0.0228,
+      "cv_accuracy": 0.7524,
+      "cv_precision": 0.6704,
+      "cv_recall": 0.589,
+      "cv_f1": 0.623,
+      "cv_brier_score": 0.1637
+    },
+    {
+      "id": "hist_gradient_boosting",
+      "name": "HistGradientBoosting Classifier",
+      "cv_roc_auc": 0.8254,
+      "cv_roc_auc_std": 0.0293,
+      "cv_accuracy": 0.7557,
+      "cv_precision": 0.6784,
+      "cv_recall": 0.5795,
+      "cv_f1": 0.6221,
+      "cv_brier_score": 0.1613
+    }
+  ],
+  "test_metrics": {
+    "test_samples": 154,
+    "train_samples": 614,
+    "roc_auc": 0.8202,
+    "accuracy": 0.7208,
+    "precision": 0.617,
+    "recall": 0.537,
+    "f1": 0.5743,
+    "brier_score": 0.1707,
+    "confusion_matrix": {
+      "tn": 82,
+      "fp": 18,
+      "fn": 25,
+      "tp": 29
+    }
+  },
+  "feature_importances": [
+    {
+      "feature": "Glucose",
+      "importance": 0.1268,
+      "std": 0.0278
+    },
+    {
+      "feature": "BMI",
+      "importance": 0.0353,
+      "std": 0.0142
+    },
+    {
+      "feature": "Age",
+      "importance": 0.0199,
+      "std": 0.0079
+    },
+    {
+      "feature": "Pregnancies",
+      "importance": 0.011,
+      "std": 0.0067
+    },
+    {
+      "feature": "DiabetesPedigreeFunction",
+      "importance": 0.0065,
+      "std": 0.005
+    },
+    {
+      "feature": "Insulin",
+      "importance": 0.0043,
+      "std": 0.0044
+    },
+    {
+      "feature": "SkinThickness",
+      "importance": 0.0015,
+      "std": 0.0015
+    },
+    {
+      "feature": "BloodPressure",
+      "importance": 0.001,
+      "std": 0.0011
+    }
+  ]
+}
